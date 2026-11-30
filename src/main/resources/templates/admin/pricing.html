@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/head :: head('Pricing Configuration — PrintMate Admin')}"></head>
+<body>
+  <div th:replace="~{fragments/navbar :: navbar}"></div>
+
+  <main class="py-5">
+    <div class="container py-2">
+      <div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-2">
+        <div>
+          <h2 class="display-6 fw-bold mb-1">💵 Pricing Rules Configuration</h2>
+          <p class="text-muted mb-0">Update per-page base rates used across all customer quotations</p>
+        </div>
+        <a th:href="@{/admin/dashboard}" class="btn btn-outline-secondary btn-sm" style="color: #475569 !important; border-color: #cbd5e1;">
+          ← Back to Admin
+        </a>
+      </div>
+
+      <div th:replace="~{fragments/messages :: alerts}"></div>
+
+      <section class="card mb-4" aria-labelledby="discountHeading"><div class="card-header"><h2 id="discountHeading" class="h5 mb-0">Volume discount</h2></div><div class="card-body"><p class="small text-muted">Billable pages = selected pages × copies. Set the discount to 0% to disable it. Saved settings apply to new quotes and orders and survive restarts.</p><form th:action="@{/admin/pricing/discount}" method="post" class="row g-3 align-items-end"><div class="col-12 col-md-4"><label for="discountThreshold" class="form-label">Minimum billable pages</label><input id="discountThreshold" name="threshold" type="number" min="1" max="1000000" th:value="${bulkDiscount.threshold}" class="form-control" required></div><div class="col-12 col-md-4"><label for="discountPercentage" class="form-label">Discount (%)</label><input id="discountPercentage" name="percentage" type="number" min="0" max="99" step="0.01" th:value="${bulkDiscount.percentage}" class="form-control" required></div><div class="col-12 col-md-4"><button type="submit" class="btn btn-primary">Save discount</button></div></form></div></section>
+
+      <div class="card shadow">
+        <div class="card-header bg-white d-flex justify-content-between align-items-center">
+          <span class="fw-bold fs-5">Active Shop Pricing Rules</span>
+        </div>
+        <div class="card-body p-0">
+          <div class="table-responsive">
+            <table class="table table-hover mb-0">
+              <thead>
+                <tr>
+                  <th>Paper Size</th>
+                  <th>Color Mode</th>
+                  <th>Print Sides</th>
+                  <th>Rate Per Page (BDT)</th>
+                  <th>Status</th>
+                  <th>Update Rate</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr th:each="rule : ${rules}">
+                  <td>
+                    <span class="badge bg-secondary" th:text="${rule.paperSize.displayName}">A4</span>
+                  </td>
+                  <td>
+                    <span th:text="${rule.colorMode.displayName}">Black & White</span>
+                  </td>
+                  <td th:text="${rule.printSides.displayName}">Single-sided</td>
+                  <td>
+                    <strong class="text-primary fs-5" th:text="${rule.pricePerPage + ' BDT'}">3.00 BDT</strong>
+                  </td>
+                  <td>
+                    <span th:if="${rule.active}" class="badge bg-success">Active</span>
+                    <span th:unless="${rule.active}" class="badge bg-secondary">Inactive</span>
+                  </td>
+                  <td>
+                    <form th:action="@{/admin/pricing/{id}/update(id=${rule.id})}" method="post" class="d-flex gap-2">
+                      <input type="number" step="0.01" min="0.01" max="99999999.99" name="pricePerPage" th:value="${rule.pricePerPage}" class="form-control form-control-sm" style="max-width: 110px;" required th:attr="aria-label=${'Rate for ' + rule.paperSize + ' ' + rule.colorMode.displayName + ' ' + rule.printSides.displayName}">
+                      <button type="submit" class="btn btn-primary btn-sm">Save</button>
+                    </form>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </main>
+
+  <div th:replace="~{fragments/footer :: footer}"></div>
+</body>
+</html>

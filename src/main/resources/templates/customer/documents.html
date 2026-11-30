@@ -1,0 +1,17 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/head :: head('My documents — PrintMate')}"></head>
+<body><div th:replace="~{fragments/navbar :: navbar}"></div>
+<main class="py-5"><div class="container">
+  <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+    <div><span class="eyebrow mb-2">Your print library</span><h1 class="display-6">My documents</h1><p class="text-muted mb-0">Keep your PDFs organized and reuse them for your next print job.</p></div>
+    <a th:href="@{/customer/orders/new}" class="btn btn-primary">Create a print order <i class="bi bi-arrow-right ms-1"></i></a>
+  </div>
+  <div id="documentActionStatus" class="small mb-3" role="status" aria-live="polite"></div>
+  <section class="card"><div class="card-header"><h2 class="h6 mb-0">Your uploaded PDFs</h2></div>
+    <div th:if="${#lists.isEmpty(documents)}" class="empty-state"><i class="bi bi-folder2-open"></i><h2 class="h5 mt-3">Your library starts here.</h2><p class="text-muted">Upload a PDF while creating your first print order.</p></div>
+    <div th:unless="${#lists.isEmpty(documents)}" class="table-responsive"><table class="table"><thead><tr><th>Document</th><th>Pages</th><th>Uploaded</th><th>Actions</th></tr></thead><tbody>
+      <tr th:each="document : ${documents}"><td><strong class="break-anywhere" th:text="${document.originalFilename}">report.pdf</strong><form class="d-flex gap-2 mt-2" th:attr="data-document-rename=${document.id}"><input class="form-control form-control-sm" name="filename" th:value="${document.originalFilename}" maxlength="255" required aria-label="Document filename"><button class="btn btn-outline-secondary btn-sm" type="submit">Rename</button></form></td><td th:text="${document.pageCount}">7</td><td class="text-nowrap" th:text="${#temporals.format(document.uploadedAt, 'dd MMM yyyy')}">Date</td><td><div class="d-flex gap-2 flex-wrap"><a class="btn btn-outline-primary btn-sm" th:href="@{/api/documents/{id}/download(id=${document.id})}">Download</a><button class="btn btn-outline-danger btn-sm" type="button" th:attr="data-document-delete=${document.id}">Delete</button></div></td></tr>
+    </tbody></table></div>
+  </section><p class="small text-muted mt-3">Documents linked to orders are retained for the order history. Only unused documents can be deleted.</p>
+</div></main><div th:replace="~{fragments/footer :: footer}"></div></body></html>
