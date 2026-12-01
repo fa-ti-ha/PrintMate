@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/head :: head('Operator Fulfillment — PrintMate')}"></head>
+<body>
+  <div th:replace="~{fragments/navbar :: navbar}"></div>
+
+  <main class="py-5">
+    <div class="container py-2" th:with="pickupUnavailable=${order.pickupAttempts >= maxPickupAttempts or (order.pickupCodeExpiresAt != null and !order.pickupCodeExpiresAt.isAfter(dashboardNow))}">
+      <div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-2">
+        <div>
+          <h2 class="display-6 fw-bold mb-1">
+            Order Fulfillment: <span class="text-primary" th:text="${order.orderNumber}">ORD-123</span>
+          </h2>
+          <p class="text-muted mb-0">Customer details, PDF file inspection, pickup verification, and cash collection.</p>
+        </div>
+        <a th:href="@{/operator/dashboard}" class="btn btn-outline-secondary btn-sm" style="color: #475569 !important; border-color: #cbd5e1;">
+          ← Back to Operator Queue
+        </a>
+      </div>
+
+      <div th:replace="~{fragments/messages :: alerts}"></div>
+      <div th:replace="~{fragments/order-progress :: progress(${order})}"></div>
+
+      <!-- Action Panel: Code Verification & Cash Payment Form for READY_FOR_PICKUP -->
+      <div th:if="${order.status.name() == 'READY_FOR_PICKUP'}" class="card shadow-lg mb-4" style="border: 2px solid #2563eb;">
+        <div class="card-header text-white" style="background: linear-gradient(135deg, #2563eb, #1d4ed8);">
+          <h4 class="mb-0 fw-bold">🤝 Counter Pickup & Cash Settlement</h4>
+        </div>
+        <div class="card-body p-4">
+          <p class="fw-bold">Amount to collect: <span th:text="${order.totalPrice + ' BDT'}">0 BDT</span></p>
+          <p th:if="${pickupUnavailable}" class="alert alert-warning" role="status">This pickup code is expired or locked. An administrator must issue a replacement before collection.</p>
+          <form th:unless="${pickupUnavailable}" th:action="@{/operator/orders/{id}/verify-pickup(id=${order.id})}" method="post">
+            <div class="row g-3 align-items-end">
+              <div class="col-12 col-md-5">
+                <label for="pickupCode" class="form-label">Customer 6-Digit Pickup Code</label>
+                <input type="text" class="form-control form-control-lg fw-bold text-center" id="pickupCode" name="pickupCode" maxlength="6" pattern="[0-9]{6}" inputmode="numeric" required placeholder="e.g. 583921" style="font-size: 1.5rem; letter-spacing: 0.15em;">
+              </div>
+              <div class="col-12 col-md-4">
+                <label for="amountPaid" class="form-label">Cash Amount Received (BDT)</label>
+                <input type="number" step="0.01" th:min="${order.finalPrice}" class="form-control form-control-lg fw-bold" id="amountPaid" name="amountPaid" th:value="${order.finalPrice}" required>
+              </div>
+              <div class="col-12 col-md-3">
+                <button type="submit" class="btn btn-success btn-lg w-100 shadow">
+                  ✓ Verify & Complete
+                </button>
+              </div>
+            </div>
+            <div class="small text-muted mt-2">
+              💡 Verifying the code immediately marks the order as COMPLETED, records a cash receipt, and settles the transaction.
+            </div>
+          </form>
+          <p class="small text-muted mt-3 mb-0" th:unless="${pickupUnavailable}"><span th:text="${maxPickupAttempts - order.pickupAttempts}">5</span> verification attempts remaining. <span th:if="${order.pickupCodeExpiresAt != null}">Code expires <span th:text="${#temporals.format(order.pickupCodeExpiresAt, 'dd MMM yyyy, HH:mm')}">Date</span>.</span> Return any change at the counter; the receipt records the exact order total.</p>
+        </div>
+      </div>
+
+      <form th:if="${order.status.name() == 'READY_FOR_PICKUP'}" th:action="@{/operator/orders/{id}/refresh-pickup(id=${order.id})}" method="post" class="mb-4">
+        <p class="text-muted small mb-2">If the code has expired or reached its attempt limit, an administrator can issue a replacement to the customer.</p>
+        <button type="submit" class="btn btn-outline-primary btn-sm" th:if="${#authorization.expression('hasRole(''ADMIN'')')}">Issue replacement pickup code</button>
+      </form>
+      <div class="row g-4">
+        <!-- Left: Specifications -->
+        <div class="col-12 col-lg-7">
+          <div class="card shadow mb-4">
+            <div class="card-header bg-white d-flex justify-content-between align-items-center">
+              <span class="fw-bold">Job Specifications</span>
+              <span class="badge" th:classappend="${'badge-status badge-' + #strings.toLowerCase(#strings.replace(order.status.name(), 'READY_FOR_PICKUP', 'READY'))}" th:text="${order.status.displayName}">PENDING</span>
+            </div>
+            <div class="card-body">
+              <div class="row g-3">
+                <div class="col-6">
+                  <div class="text-muted small">CUSTOMER NAME</div>
+                  <strong class="d-block" th:text="${order.customer.fullName}">John Doe</strong>
+                </div>
+                <div class="col-6">
+                  <div class="text-muted small">CUSTOMER EMAIL</div>
+                  <strong class="d-block" th:text="${order.customer.email}">email@example.com</strong>
+                </div>
+                <div class="col-6">
+                  <div class="text-muted small">DOCUMENT FILE</div>
+                  <strong class="d-block text-truncate" th:text="${order.document.originalFileName}">paper.pdf</strong>
+                </div>
+                <div class="col-6">
+                  <div class="text-muted small">PAGES / COPIES</div>
+                  <strong class="d-block" th:text="${order.totalPages + ' pgs × ' + order.copies + ' copies'}">15 pgs × 1 copies</strong>
+                </div>
+                <div class="col-6">
+                  <div class="text-muted small">PAPER FORMAT</div>
+                  <span class="badge bg-secondary" th:text="${order.paperSize}">A4</span>
+                  <span class="badge bg-info" th:text="${order.colorMode}">COLOR</span>
+                  <span class="badge bg-light text-dark border" th:text="${order.printSides}">SINGLE</span>
+                </div>
+                <div class="col-6">
+                  <div class="text-muted small">PAGE RANGE</div>
+                  <strong class="d-block" th:text="${order.pageStart + '–' + order.pageEnd}">All Pages</strong>
+                </div>
+                <div class="col-12" th:if="${order.customerNote}">
+                  <div class="text-muted small">CUSTOMER INSTRUCTIONS</div>
+                  <div class="p-2 rounded bg-light small" th:text="${order.customerNote}">Notes</div>
+                </div>
+              </div>
+            </div>
+            <div class="card-footer bg-light d-flex flex-wrap gap-2 justify-content-between align-items-center">
+              <a th:href="@{/api/documents/{id}/download(id=${order.document.id})}" target="_blank" class="btn btn-outline-primary btn-sm">
+                📥 Download PDF Document
+              </a>
+
+              <!-- Workflow action triggers -->
+              <div class="d-flex gap-2">
+                <form th:if="${order.status.name() == 'PENDING'}" th:action="@{/operator/orders/{id}/accept(id=${order.id})}" method="post">
+                  <button type="submit" class="btn btn-success btn-sm">Accept Job</button>
+                </form>
+
+                <form th:if="${order.status.name() == 'ACCEPTED'}" th:action="@{/operator/orders/{id}/start-printing(id=${order.id})}" method="post">
+                  <button type="submit" class="btn btn-primary btn-sm">Start Printing</button>
+                </form>
+
+                <form th:if="${order.status.name() == 'PRINTING'}" th:action="@{/operator/orders/{id}/ready(id=${order.id})}" method="post">
+                  <button type="submit" class="btn btn-success btn-sm">Mark Ready for Pickup</button>
+                </form>
+              </div>
+            </div>
+          </div>
+
+          <section th:if="${order.status.name() == 'PENDING'}" class="card mb-4 border-danger" aria-labelledby="rejectHeading">
+            <div class="card-header"><h2 id="rejectHeading" class="h5 mb-0">Unable to fulfill this job?</h2></div>
+            <div class="card-body"><form th:action="@{/operator/orders/{id}/reject(id=${order.id})}" method="post"><label for="rejectionReason" class="form-label">Reason for rejection</label><textarea id="rejectionReason" name="reason" class="form-control mb-3" rows="3" maxlength="400" required placeholder="Explain the issue so the customer can correct it."></textarea><button type="submit" class="btn btn-outline-danger">Reject order &amp; notify customer</button></form></div>
+          </section>
+        </div>
+
+        <!-- Right: Status History & Financials -->
+        <div class="col-12 col-lg-5">
+          <div class="card shadow mb-4">
+            <div class="card-header bg-white">
+              <span class="fw-bold">Payment Summary</span>
+            </div>
+            <div class="card-body">
+              <div class="d-flex justify-content-between py-2 border-bottom">
+                <span class="text-muted">Total Amount Due:</span>
+                <strong class="text-primary fs-5" th:text="${order.finalPrice + ' BDT'}">45.00 BDT</strong>
+              </div>
+              <div class="d-flex justify-content-between py-2 border-bottom">
+                <span class="text-muted">Status:</span>
+                <span th:if="${paymentRecord}" class="badge bg-success">PAID (CASH)</span>
+                <span th:unless="${paymentRecord}" class="badge bg-warning text-dark">PENDING CASH AT COUNTER</span>
+              </div>
+              <div th:if="${paymentRecord}" class="d-flex justify-content-between py-2">
+                <span class="text-muted">Receipt Ref:</span>
+                <code class="fw-bold text-dark" th:text="${'PM-RECEIPT-' + paymentRecord.id}">RCPT-123</code>
+              </div>
+            </div>
+          </div>
+
+          <!-- History -->
+          <div class="card shadow">
+            <div class="card-header bg-white">
+              <span class="fw-bold">Audit History</span>
+            </div>
+            <div class="card-body p-3">
+              <ul style="list-style: none; padding-left: 0;" class="small mb-0">
+                <li th:each="history : ${statusHistories}" class="py-2 border-bottom">
+                  <div class="d-flex justify-content-between">
+                    <strong th:text="${history.newStatus}">ACCEPTED</strong>
+                    <span class="text-muted" th:text="${#temporals.format(history.createdAt, 'dd MMM, HH:mm')}">Date</span>
+                  </div>
+                  <div class="text-muted" th:text="${'Operator: ' + history.changedBy}">Admin</div>
+                  <div th:if="${history.remarks}" class="text-muted break-anywhere" th:text="${history.remarks}">Note</div>
+                </li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </main>
+
+  <div th:replace="~{fragments/footer :: footer}"></div>
+</body>
+</html>
