@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/head :: head('My Dashboard — PrintMate')}"></head>
+<body>
+<div th:replace="~{fragments/navbar :: navbar}"></div>
+<main class="py-4"><div class="container py-3">
+  <div th:replace="~{fragments/messages :: alerts}"></div>
+  <div class="pm-page-header">
+    <div><p class="pm-eyebrow">CUSTOMER DASHBOARD</p><h1 class="display-6 mb-2">Welcome back, <span th:text="${user.fullName}">Customer</span></h1><p class="text-muted mb-0">Your documents, print progress, and pickups in one place.</p></div>
+    <a th:href="@{/customer/orders/new}" class="btn btn-primary"><i class="bi bi-plus-lg me-2" aria-hidden="true"></i>New Print Order</a>
+  </div>
+  <div class="pm-metrics mb-4">
+    <a th:href="@{/customer/orders}" class="pm-metric"><span>Total orders</span><strong th:text="${totalOrders}">0</strong><small th:text="${completedOrders + ' completed'}">0 completed</small></a>
+    <a th:href="@{/customer/orders(active=true)}" class="pm-metric"><span>Active orders</span><strong th:text="${activeOrders}">0</strong><small th:text="${pendingOrders + ' pending · ' + acceptedOrders + ' accepted'}">Waiting for review</small></a>
+    <a th:href="@{/customer/orders(status='PRINTING')}" class="pm-metric"><span>Printing now</span><strong class="text-info" th:text="${printingOrders}">0</strong><small>Your jobs in production</small></a>
+    <a th:href="@{/customer/orders(status='READY_FOR_PICKUP')}" class="pm-metric pm-metric-success"><span>Ready for pickup</span><strong th:text="${readyOrders}">0</strong><small>Collect and pay at the counter</small></a>
+  </div>
+  <section th:unless="${#lists.isEmpty(readyForPickup)}" class="mb-4" aria-labelledby="pickupHeading">
+    <h2 id="pickupHeading" class="h5 mb-3"><i class="bi bi-bag-check me-2" aria-hidden="true"></i>Your prints are ready</h2>
+    <div class="row g-3"><div class="col-12 col-lg-6" th:each="order : ${readyForPickup}">
+      <div class="pm-pickup h-100" th:with="unavailable=${order.pickupAttempts >= maxPickupAttempts or (order.pickupCodeExpiresAt != null and !order.pickupCodeExpiresAt.isAfter(dashboardNow))}">
+        <div class="d-flex justify-content-between gap-3"><a th:href="@{/customer/orders/{id}(id=${order.id})}" class="fw-bold break-anywhere" th:text="${order.orderNumber}">Order</a><strong class="text-nowrap" th:text="${order.totalPrice + ' BDT'}">0 BDT</strong></div>
+        <p class="small text-muted mt-1 mb-2 break-anywhere" th:text="${order.document.originalFilename}">Document</p>
+        <div th:unless="${unavailable}"><span class="small">Show this pickup code at the counter</span><div class="pickup-code-number my-2" th:text="${order.pickupCode}">000000</div><p class="small mb-0" th:if="${order.pickupCodeExpiresAt != null}">Valid until <span th:text="${#temporals.format(order.pickupCodeExpiresAt, 'dd MMM yyyy, HH:mm')}">Date</span>. Pay cash when collecting.</p></div>
+        <p th:if="${unavailable}" class="text-warning mb-0">Your pickup code needs renewal. Ask the shop administrator for a replacement before collection.</p>
+      </div>
+    </div></div>
+  </section>
+  <div class="row g-4">
+    <div class="col-12 col-xl-8"><section class="card h-100" aria-labelledby="ordersHeading">
+      <div class="card-header d-flex flex-wrap justify-content-between align-items-center gap-2"><h2 id="ordersHeading" class="h5 mb-0">Recent orders</h2><a th:href="@{/customer/orders}" class="small fw-bold">View all orders <i class="bi bi-arrow-right" aria-hidden="true"></i></a></div>
+      <div th:if="${#lists.isEmpty(recentOrders)}" class="pm-empty"><i class="bi bi-file-earmark-arrow-up" aria-hidden="true"></i><h3 class="h5">Your first print starts here</h3><p>Upload a PDF, choose your settings, and review the price before ordering.</p><a th:href="@{/customer/orders/new}" class="btn btn-primary">Upload your first PDF</a></div>
+      <div th:unless="${#lists.isEmpty(recentOrders)}" class="table-responsive"><table class="table table-hover mb-0">
+        <caption class="visually-hidden">Your five most recent print orders</caption><thead><tr><th>Order / document</th><th>Print settings</th><th>Amount</th><th>Status</th><th><span class="visually-hidden">Action</span></th></tr></thead>
+        <tbody><tr th:each="order : ${recentOrders}">
+          <td><a class="fw-bold pm-order-number" th:href="@{/customer/orders/{id}(id=${order.id})}" th:text="${order.orderNumber}">Order</a><div class="small break-anywhere" th:text="${order.document.originalFilename}">Document</div><small class="text-muted" th:text="${#temporals.format(order.createdAt, 'dd MMM, HH:mm')}">Date</small></td>
+          <td><span th:text="${order.paperSize + ' · ' + order.colorMode.displayName}">A4</span><small class="d-block text-muted" th:text="${order.selectedPageCount + ' pages × ' + order.copies + ' copies'}">Pages</small></td>
+          <td class="text-nowrap fw-bold" th:text="${order.totalPrice + ' BDT'}">0 BDT</td><td><span class="badge" th:classappend="${order.status.badgeClass}" th:text="${order.status.displayName}">Pending</span></td>
+          <td><a th:href="@{/customer/orders/{id}(id=${order.id})}" class="btn btn-outline-primary btn-sm" th:attr="aria-label=${'View order ' + order.orderNumber}">Details</a></td>
+        </tr></tbody>
+      </table></div>
+    </section></div>
+    <div class="col-12 col-xl-4">
+      <section class="card mb-4" aria-labelledby="shortcutsHeading"><div class="card-header"><h2 id="shortcutsHeading" class="h5 mb-0">Quick access</h2></div>
+        <div class="card-body pm-shortcuts">
+          <a th:href="@{/customer/documents}"><i class="bi bi-folder2" aria-hidden="true"></i><span>My documents<small>Reuse, rename, or download PDFs</small></span><i class="bi bi-chevron-right" aria-hidden="true"></i></a>
+          <a th:href="@{/pricing-plans}"><i class="bi bi-tag" aria-hidden="true"></i><span>Shop rates<small>Check current printing prices</small></span><i class="bi bi-chevron-right" aria-hidden="true"></i></a>
+          <a th:href="@{/customer/profile}"><i class="bi bi-person" aria-hidden="true"></i><span>My profile<small>Your account and contact details</small></span><i class="bi bi-chevron-right" aria-hidden="true"></i></a>
+        </div>
+      </section>
+      <section class="card" aria-labelledby="notificationsHeading"><div class="card-header d-flex justify-content-between align-items-center gap-2"><h2 id="notificationsHeading" class="h5 mb-0">Notifications <span th:if="${unreadCount > 0}" class="badge bg-primary" th:text="${unreadCount}">0</span></h2><a th:href="@{/customer/notifications}" class="small">View all</a></div>
+        <p th:if="${#lists.isEmpty(notifications)}" class="p-4 text-muted mb-0">Order updates will appear here.</p>
+        <ul th:unless="${#lists.isEmpty(notifications)}" class="list-unstyled mb-0 pm-notifications"><li th:each="n, iter : ${notifications}" th:if="${iter.index < 4}" class="p-3 border-bottom" th:classappend="${!n.read ? 'pm-unread' : ''}">
+          <span th:if="${!n.read}" class="badge bg-primary mb-1">Unread</span><p class="small mb-1 break-anywhere" th:text="${n.message}">Update</p><small class="text-muted" th:text="${#temporals.format(n.createdAt, 'dd MMM, HH:mm')}">Date</small>
+          <div class="d-flex gap-2 mt-2"><a th:if="${n.order != null}" th:href="@{/customer/orders/{id}(id=${n.order.id})}" class="btn btn-outline-primary btn-sm">View order</a><button th:if="${!n.read}" type="button" class="btn btn-outline-secondary btn-sm" th:attr="data-notification-read=${n.id}">Mark read</button></div>
+        </li></ul>
+      </section>
+    </div>
+  </div>
+  <p class="pm-updated">Updated <span th:text="${#temporals.format(dashboardNow, 'dd MMM yyyy, HH:mm')}">now</span> · <a th:href="@{/customer/dashboard}">Refresh dashboard</a></p>
+</div></main>
+<div th:replace="~{fragments/footer :: footer}"></div>
+</body></html>
