@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:fragment="head(title)">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="_csrf" th:content="${_csrf.token}">
+  <meta name="_csrf_header" th:content="${_csrf.headerName}">
+  <title th:text="${title}">PrintMate — Smart Online Printing System</title>
+
+  <!-- Favicon -->
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%232563eb'><path d='M19 8h-1V3H6v5H5c-1.66 0-3 1.34-3 3v6h4v4h12v-4h4v-6c0-1.66-1.34-3-3-3zm-11-3h8v3H8V5zm8 14H8v-4h8v4zm2-6.5c-.55 0-1-.45-1-1s.45-1 1-1 1 .45 1 1-.45 1-1 1z'/></svg>">
+
+  <!-- Local Bootstrap 5.3.3 CSS -->
+  <link th:href="@{/css/bootstrap.min.css}" rel="stylesheet">
+
+  <!-- Local Bootstrap Icons 1.11.3 -->
+  <link th:href="@{/css/bootstrap-icons.min.css}" rel="stylesheet">
+
+  <!-- PrintMate Modern SaaS Custom Styling -->
+  <link th:href="@{/css/printmate.css}" rel="stylesheet">
+
+  <!-- Every page needs navigation and application behavior, independent of its footer. -->
+  <script th:src="@{/js/bootstrap.bundle.min.js}" defer></script>
+  <script th:src="@{/js/printmate.js}" defer></script>
+</head>
+<body>
+</body>
+</html>

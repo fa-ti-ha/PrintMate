@@ -1,0 +1,20 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<body>
+  <footer th:fragment="footer" class="pm-footer">
+    <div class="container d-flex flex-wrap align-items-center justify-content-between gap-3">
+      <div class="d-flex align-items-center gap-2">
+        <div class="pm-brand-icon" style="width:30px;height:30px"><i class="bi bi-printer text-white"></i></div>
+        <strong>PrintMate</strong><span class="small text-muted ms-2">Good prints. Less waiting.</span>
+      </div>
+      <nav class="d-flex flex-wrap align-items-center gap-3 gap-sm-4 small" aria-label="Footer navigation">
+        <a th:href="@{/pricing-plans}">Print rates</a>
+        <a th:href="@{/customer/orders}" sec:authorize="isAnonymous() or hasRole('CUSTOMER')">My orders</a>
+        <a th:href="@{/operator/dashboard}" sec:authorize="hasAnyRole('OPERATOR', 'ADMIN')">Operator queue</a>
+        <a th:href="@{/admin/reports}" sec:authorize="hasRole('ADMIN')">Reports</a>
+        <span class="text-muted">© 2026 PrintMate</span>
+      </nav>
+    </div>
+  </footer>
+</body>
+</html>

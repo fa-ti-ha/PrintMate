@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<body>
+  <nav th:fragment="navbar" class="navbar navbar-expand-xxl navbar-light pm-navbar sticky-top" aria-label="Main navigation">
+    <div class="container">
+      <!-- Brand -->
+      <a class="navbar-brand d-flex align-items-center gap-2" th:href="@{${dashboardPath != null ? dashboardPath : '/'}}">
+        <div class="pm-brand-icon">
+          <i class="bi bi-printer-fill text-white fs-5"></i>
+        </div>
+        <span class="fw-bold fs-4 text-dark">PrintMate</span>
+
+      </a>
+
+      <!-- Mobile Hamburger Button -->
+      <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#pmNavbarContent" aria-controls="pmNavbarContent" aria-expanded="false" aria-label="Toggle navigation">
+        <span class="navbar-toggler-icon"></span>
+      </button>
+
+      <!-- Navigation Content -->
+      <div class="collapse navbar-collapse" id="pmNavbarContent">
+        <ul class="navbar-nav me-auto mb-2 mb-lg-0 ms-lg-3 gap-1">
+          <li class="nav-item">
+            <a class="nav-link" th:href="@{/}"><i class="bi bi-house-door me-1"></i> Home</a>
+          </li>
+          <li class="nav-item">
+            <a class="nav-link" th:href="@{/pricing-plans}"><i class="bi bi-tag me-1"></i> Rates</a>
+          </li>
+
+          <!-- Customer Links -->
+          <li class="nav-item" sec:authorize="hasRole('CUSTOMER')">
+            <a class="nav-link" th:href="@{/customer/dashboard}"><i class="bi bi-speedometer2 me-1"></i> Dashboard</a>
+          </li>
+          <li class="nav-item" sec:authorize="hasRole('CUSTOMER')">
+            <a class="nav-link" th:href="@{/customer/orders/new}"><i class="bi bi-file-earmark-plus me-1"></i> New Order</a>
+          </li>
+          <li class="nav-item" sec:authorize="hasRole('CUSTOMER')">
+            <a class="nav-link" th:href="@{/customer/orders}"><i class="bi bi-box-seam me-1"></i> My Orders</a>
+          </li>
+
+          <li class="nav-item" sec:authorize="hasRole('CUSTOMER')"><a class="nav-link" th:href="@{/customer/documents}"><i class="bi bi-folder2 me-1"></i> Documents</a></li>
+          <!-- Operator Links -->
+          <li class="nav-item" sec:authorize="hasRole('OPERATOR')">
+            <a class="nav-link" th:href="@{/operator/dashboard}"><i class="bi bi-printer me-1"></i> Dashboard</a>
+          </li>
+
+          <li class="nav-item" sec:authorize="hasRole('ADMIN')"><a class="nav-link" th:href="@{/admin/dashboard}"><i class="bi bi-speedometer2 me-1"></i> Dashboard</a></li>
+
+          <!-- Admin Links Dropdown -->
+          <li class="nav-item dropdown" sec:authorize="hasRole('ADMIN')">
+            <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+              <i class="bi bi-shield-lock me-1"></i> Admin Panel
+            </a>
+            <ul class="dropdown-menu shadow-lg">
+              <li><a class="dropdown-item" th:href="@{/admin/dashboard}"><i class="bi bi-graph-up me-2 text-primary"></i> Executive Dashboard</a></li>
+              <li><a class="dropdown-item" th:href="@{/operator/dashboard}"><i class="bi bi-printer me-2 text-warning"></i> Operator Queue</a></li>
+              <li><hr class="dropdown-divider"></li>
+              <li><a class="dropdown-item" th:href="@{/admin/users}"><i class="bi bi-people me-2 text-info"></i> User & Staff Management</a></li>
+              <li><a class="dropdown-item" th:href="@{/admin/pricing}"><i class="bi bi-cash-stack me-2 text-success"></i> Pricing Configuration</a></li>
+              <li><a class="dropdown-item" th:href="@{/admin/reports}"><i class="bi bi-file-earmark-bar-graph me-2 text-purple"></i> Financial Reports</a></li>
+              <li><hr class="dropdown-divider"></li>
+              <li><a class="dropdown-item" th:href="@{/swagger-ui/index.html}" target="_blank"><i class="bi bi-code-slash me-2 text-warning"></i> Swagger API Docs</a></li>
+            </ul>
+          </li>
+        </ul>
+
+        <!-- Right Side: Auth State -->
+        <div class="d-flex align-items-center gap-2 mt-3 mt-lg-0">
+          <!-- Anonymous user -->
+          <div sec:authorize="isAnonymous()" class="d-flex gap-2">
+            <a th:href="@{/login}" class="btn btn-outline-secondary btn-sm px-3">Sign In</a>
+            <a th:href="@{/register}" class="btn btn-primary btn-sm px-3">Register</a>
+          </div>
+
+          <!-- Authenticated user -->
+          <div sec:authorize="isAuthenticated()" class="d-flex align-items-center gap-2 flex-wrap">
+            <a th:href="@{/customer/notifications}" sec:authorize="hasRole('CUSTOMER')" class="btn btn-outline-secondary btn-sm position-relative me-1" title="Notifications">
+              <i class="bi bi-bell" aria-hidden="true"></i><span class="visually-hidden">Notifications</span>
+              <span th:if="${unreadCount != null and unreadCount > 0}" class="badge bg-primary ms-1" th:text="${unreadCount}" aria-label="Unread notifications">0</span>
+            </a>
+
+            <div class="d-flex align-items-center gap-1">
+              <a th:href="@{/customer/profile}" sec:authorize="hasRole('CUSTOMER')" class="badge bg-light border text-dark py-2 px-3 fw-normal text-decoration-none" sec:authentication="principal.fullName">My profile</a>
+              <span sec:authorize="hasAnyRole('OPERATOR', 'ADMIN')" class="badge bg-light border text-dark py-2 px-3 fw-normal" sec:authentication="principal.fullName">Staff</span>
+              <span class="badge bg-danger py-2 px-2" sec:authorize="hasRole('ADMIN')">ADMIN</span>
+              <span class="badge bg-warning text-dark py-2 px-2" sec:authorize="hasRole('OPERATOR')">OPERATOR</span>
+              <span class="badge bg-success py-2 px-2" sec:authorize="hasRole('CUSTOMER')">CUSTOMER</span>
+            </div>
+
+            <form th:action="@{/logout}" method="post" class="d-inline m-0">
+              <button type="submit" class="btn btn-outline-danger btn-sm px-3">Logout</button>
+            </form>
+          </div>
+        </div>
+      </div>
+    </div>
+  </nav>
+</body>
+</html>
