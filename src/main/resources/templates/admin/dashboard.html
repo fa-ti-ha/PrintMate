@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/head :: head('Administration Dashboard — PrintMate')}"></head>
+<body><div th:replace="~{fragments/navbar :: navbar}"></div>
+<main class="py-4"><div class="container py-3">
+  <div th:replace="~{fragments/messages :: alerts}"></div>
+  <div class="pm-page-header"><div><p class="pm-eyebrow">ADMINISTRATION DASHBOARD</p><h1 class="display-6 mb-2">Shop overview</h1><p class="text-muted mb-0">Welcome, <span th:text="${admin.fullName}">Administrator</span>. Track collections, oversee the queue, and manage your shop.</p></div><div class="d-flex flex-wrap gap-2"><a th:href="@{/admin/reports}" class="btn btn-outline-primary">Financial reports</a><a th:href="@{/admin/users}" class="btn btn-primary"><i class="bi bi-people me-2" aria-hidden="true"></i>Manage users &amp; staff</a></div></div>
+  <div class="pm-metrics mb-3">
+    <a th:href="@{/admin/reports}" class="pm-metric pm-metric-success"><span>Collected today</span><strong class="pm-money" th:text="${todayRevenue + ' BDT'}">0 BDT</strong><small>Cash received on completed pickups</small></a>
+    <a th:href="@{/admin/reports}" class="pm-metric"><span>Collected this month</span><strong class="pm-money" th:text="${monthRevenue + ' BDT'}">0 BDT</strong><small>Current calendar month</small></a>
+    <a th:href="@{/admin/reports}" class="pm-metric"><span>Total collected</span><strong class="pm-money" th:text="${totalRevenue + ' BDT'}">0 BDT</strong><small>All completed, paid orders</small></a>
+    <a th:href="@{/operator/dashboard}" class="pm-metric"><span>Unpaid active order value</span><strong class="pm-money" th:text="${outstandingValue + ' BDT'}">0 BDT</strong><small>Awaiting collection; excluded from revenue</small></a>
+  </div>
+  <div class="pm-summary mb-4">
+    <a th:href="@{/admin/users}"><strong th:text="${totalCustomers}">0</strong><span>Customers</span></a>
+    <a th:href="@{/admin/users}"><strong th:text="${totalOperators}">0</strong><span>Operators</span></a>
+    <a th:href="@{/operator/dashboard(view='all')}"><strong th:text="${totalOrders}">0</strong><span>Total orders</span></a>
+    <a th:href="@{/operator/dashboard(status='COMPLETED')}"><strong th:text="${completedOrders}">0</strong><span>Completed orders</span></a>
+    <div><strong th:text="${totalPagesPrinted}">0</strong><span>Completed billable pages</span></div>
+  </div>
+  <div th:if="${waitingCount > 0 or pickupIssueCount > 0}" class="alert alert-warning d-flex flex-wrap gap-3" role="status"><strong>Needs attention</strong><a th:if="${waitingCount > 0}" th:href="@{/operator/dashboard(status='PENDING')}" th:text="${waitingCount + ' pending jobs waiting 30+ minutes'}">Waiting</a><a th:if="${pickupIssueCount > 0}" th:href="@{/operator/dashboard(status='READY_FOR_PICKUP')}" th:text="${pickupIssueCount + ' pickup codes need renewal'}">Pickup issues</a></div>
+  <div class="row g-4">
+    <div class="col-12 col-xl-8"><section class="card h-100" aria-labelledby="recentHeading">
+      <div class="card-header d-flex justify-content-between align-items-center gap-2"><h2 id="recentHeading" class="h5 mb-0">Recent orders</h2><a th:href="@{/operator/dashboard(view='all')}" class="small fw-bold">View all orders <i class="bi bi-arrow-right" aria-hidden="true"></i></a></div>
+      <div th:if="${#lists.isEmpty(recentOrders)}" class="pm-empty"><i class="bi bi-inbox" aria-hidden="true"></i><h3 class="h5">Your shop is ready</h3><p>New customer orders and their progress will appear here.</p><a th:href="@{/admin/pricing}" class="btn btn-outline-primary">Review shop pricing</a></div>
+      <div th:unless="${#lists.isEmpty(recentOrders)}" class="table-responsive"><table class="table table-hover mb-0">
+        <caption class="visually-hidden">Ten most recent shop orders</caption><thead><tr><th>Order / submitted</th><th>Customer / document</th><th>Amount</th><th>Status</th></tr></thead><tbody>
+        <tr th:each="order : ${recentOrders}"><td><a class="fw-bold pm-order-number" th:href="@{/operator/orders/{id}(id=${order.id})}" th:text="${order.orderNumber}">Order</a><small class="d-block text-muted" th:text="${#temporals.format(order.createdAt, 'dd MMM, HH:mm')}">Date</small></td><td><strong th:text="${order.customer.fullName}">Customer</strong><small class="d-block break-anywhere" th:text="${order.document.originalFilename}">Document</small></td><td class="text-nowrap"><strong th:text="${order.totalPrice + ' BDT'}">0 BDT</strong><small class="d-block text-muted" th:text="${order.paymentStatus}">Unpaid</small></td><td><span class="badge" th:classappend="${order.status.badgeClass}" th:text="${order.status.displayName}">Status</span></td></tr>
+        </tbody></table></div>
+    </section></div>
+    <div class="col-12 col-xl-4">
+      <section class="card mb-4" aria-labelledby="workloadHeading"><div class="card-header d-flex justify-content-between align-items-center"><h2 id="workloadHeading" class="h5 mb-0">Shop workload</h2><span class="badge bg-primary" th:text="${activeOrders + ' active'}">0 active</span></div><div class="card-body pm-workload"><a th:each="entry : ${queueCounts}" th:href="@{/operator/dashboard(status=${entry.key})}"><span><span class="pm-status-dot" th:classappend="${entry.key.badgeClass}" aria-hidden="true"></span><span th:text="${entry.key.displayName}">Status</span></span><strong th:text="${entry.value}">0</strong></a></div></section>
+      <section class="card" aria-labelledby="manageHeading"><div class="card-header"><h2 id="manageHeading" class="h5 mb-0">Manage the shop</h2></div><div class="card-body pm-shortcuts">
+        <a th:href="@{/operator/dashboard}"><i class="bi bi-printer" aria-hidden="true"></i><span>Operator queue<small>Review jobs and handle pickups</small></span><i class="bi bi-chevron-right" aria-hidden="true"></i></a>
+        <a th:href="@{/admin/pricing}"><i class="bi bi-cash-stack" aria-hidden="true"></i><span>Pricing &amp; discounts<small>Set rates for future orders</small></span><i class="bi bi-chevron-right" aria-hidden="true"></i></a>
+        <a th:href="@{/admin/users}"><i class="bi bi-people" aria-hidden="true"></i><span>Users &amp; staff<small>Create operators and manage access</small></span><i class="bi bi-chevron-right" aria-hidden="true"></i></a>
+        <a th:href="@{/admin/reports}"><i class="bi bi-bar-chart" aria-hidden="true"></i><span>Financial reports<small>Inspect daily and monthly results</small></span><i class="bi bi-chevron-right" aria-hidden="true"></i></a>
+      </div></section>
+    </div>
+  </div>
+  <details class="card mt-4"><summary class="card-header fw-bold">System monitoring &amp; technical tools</summary><div class="card-body"><p class="small text-muted">Application health, traffic, and resource usage are available in the configured monitoring services.</p><div class="d-flex flex-wrap gap-2"><a th:if="${!#strings.isEmpty(prometheusUrl)}" th:href="${prometheusUrl}" target="_blank" rel="noopener noreferrer" class="btn btn-outline-primary btn-sm">Prometheus</a><a th:if="${!#strings.isEmpty(grafanaUrl)}" th:href="${grafanaUrl}" target="_blank" rel="noopener noreferrer" class="btn btn-outline-primary btn-sm">Grafana dashboard</a><a th:href="@{/swagger-ui.html}" target="_blank" rel="noopener" class="btn btn-outline-secondary btn-sm">API documentation</a></div><p th:if="${#strings.isEmpty(prometheusUrl) and #strings.isEmpty(grafanaUrl)}" class="small text-muted mt-3 mb-0">Monitoring dashboard links are not configured for this environment.</p></div></details>
+  <p class="pm-updated">Updated <span th:text="${#temporals.format(dashboardNow, 'dd MMM yyyy, HH:mm')}">now</span> · <a th:href="@{/admin/dashboard}">Refresh dashboard</a></p>
+</div></main><div th:replace="~{fragments/footer :: footer}"></div>
+</body></html>
