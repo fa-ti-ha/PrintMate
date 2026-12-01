@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/head :: head('My Print Orders — PrintMate')}"></head>
+<body>
+  <div th:replace="~{fragments/navbar :: navbar}"></div>
+
+  <main class="py-5">
+    <div class="container py-2">
+      <div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-2">
+        <div>
+          <h2 class="display-6 fw-bold mb-1">My Print Orders</h2>
+          <p class="text-muted mb-0">Track and view all print orders placed by your account</p>
+        </div>
+        <a th:href="@{/customer/orders/new}" class="btn btn-primary btn-lg shadow">
+          ➕ New Print Order
+        </a>
+      </div>
+
+      <div th:replace="~{fragments/messages :: alerts}"></div>
+
+      <form th:action="@{/customer/orders}" method="get" class="card card-body mb-4">
+        <div class="row g-2 align-items-end">
+          <div class="col-12 col-md-5"><label for="orderStatus" class="form-label">Filter by status</label><select id="orderStatus" name="status" class="form-select"><option value="">All statuses</option><option th:each="s : ${statuses}" th:value="${s}" th:text="${s.displayName}" th:selected="${statusFilter == s}">Status</option></select></div>
+          <div class="col-12 col-md-4"><div class="form-check my-2"><input id="activeOnly" name="active" value="true" type="checkbox" class="form-check-input" th:checked="${activeFilter}"><label for="activeOnly" class="form-check-label small">Active orders only (when no status selected)</label></div></div>
+          <div class="col-12 col-md-3 d-flex gap-2"><button type="submit" class="btn btn-primary">Apply</button><a th:href="@{/customer/orders}" class="btn btn-outline-secondary">Reset</a></div>
+        </div>
+      </form>
+
+      <div class="card shadow">
+        <div class="card-header bg-white d-flex justify-content-between align-items-center">
+          <span class="fw-bold fs-5" th:text="${statusFilter != null ? statusFilter.displayName + ' orders' : (activeFilter ? 'Active orders' : 'All submitted orders')}">All Submitted Orders</span>
+          <span class="badge bg-secondary" th:text="${#lists.size(orders)} + ' Orders'">0 Orders</span>
+        </div>
+        <div class="card-body p-0">
+          <div th:if="${#lists.isEmpty(orders)}" class="p-5 text-center text-muted">
+            <div style="font-size: 3rem; margin-bottom: 1rem;">📭</div>
+            <h5>No orders in this view</h5>
+            <p class="small mb-3">Try another filter or place a new print order.</p>
+            <a th:href="@{/customer/orders/new}" class="btn btn-primary">Start Your First Print Order</a>
+          </div>
+
+          <div th:unless="${#lists.isEmpty(orders)}" class="table-responsive">
+            <table class="table table-hover mb-0">
+              <thead>
+                <tr>
+                  <th>Order Number</th>
+                  <th>Placed Date</th>
+                  <th>Document</th>
+                  <th>Options</th>
+                  <th>Pages</th>
+                  <th>Total Price</th>
+                  <th>Order Status</th>
+                  <th>Pickup Code</th>
+                  <th>Action</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr th:each="order : ${orders}">
+                  <td>
+                    <a th:href="@{/customer/orders/{id}(id=${order.id})}" class="fw-bold text-primary" th:text="${order.orderNumber}">ORD-123</a>
+                  </td>
+                  <td class="text-muted small" th:text="${#temporals.format(order.createdAt, 'dd MMM yyyy, HH:mm')}">Date</td>
+                  <td>
+                    <span th:text="${order.document.originalFileName}">thesis.pdf</span>
+                  </td>
+                  <td>
+                    <span class="badge bg-secondary" th:text="${order.paperSize}">A4</span>
+                    <span class="badge bg-info" th:text="${order.colorMode}">B&W</span>
+                    <span class="badge bg-light text-dark border" th:text="${order.printSides}">Single</span>
+                  </td>
+                  <td th:text="${order.selectedPageCount + ' × ' + order.copies}">25 × 1</td>
+                  <td>
+                    <strong th:text="${order.finalPrice + ' BDT'}">75.00 BDT</strong>
+                  </td>
+                  <td>
+                    <span class="badge" th:classappend="${'badge-status badge-' + #strings.toLowerCase(#strings.replace(order.status.name(), 'READY_FOR_PICKUP', 'READY'))}" th:text="${order.status.displayName}">PENDING</span>
+                  </td>
+                  <td>
+                    <span th:if="${order.status.name() == 'READY_FOR_PICKUP'}" class="badge bg-success fs-6 fw-bold" th:text="${order.pickupCode}">123456</span>
+                    <span th:unless="${order.status.name() == 'READY_FOR_PICKUP'}" class="text-muted small">—</span>
+                  </td>
+                  <td>
+                    <a th:href="@{/customer/orders/{id}(id=${order.id})}" class="btn btn-sm btn-outline-primary">Details</a>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </main>
+
+  <div th:replace="~{fragments/footer :: footer}"></div>
+</body>
+</html>

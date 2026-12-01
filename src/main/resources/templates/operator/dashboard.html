@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/head :: head('Operator Dashboard — PrintMate')}"></head>
+<body><div th:replace="~{fragments/navbar :: navbar}"></div>
+<main class="py-4"><div class="container py-3">
+  <div th:replace="~{fragments/messages :: alerts}"></div>
+  <div class="pm-page-header"><div><p class="pm-eyebrow">OPERATOR DASHBOARD</p><h1 class="display-6 mb-2">Print queue</h1><p class="text-muted mb-0">Hello, <span th:text="${operator.fullName}">Operator</span>. Review jobs, manage printing, and complete counter pickups.</p></div><a th:href="@{/operator/dashboard}" class="btn btn-outline-primary"><i class="bi bi-arrow-clockwise me-2" aria-hidden="true"></i>Refresh queue</a></div>
+  <div class="pm-metrics mb-4">
+    <a th:href="@{/operator/dashboard(status='PENDING')}" class="pm-metric"><span>Pending review</span><strong class="text-warning" th:text="${pendingCount}">0</strong><small>Accept or reject new jobs</small></a>
+    <a th:href="@{/operator/dashboard(status='ACCEPTED')}" class="pm-metric"><span>Accepted</span><strong th:text="${acceptedCount}">0</strong><small>Ready to start printing</small></a>
+    <a th:href="@{/operator/dashboard(status='PRINTING')}" class="pm-metric"><span>Printing now</span><strong class="text-info" th:text="${printingCount}">0</strong><small>Mark ready after printing</small></a>
+    <a th:href="@{/operator/dashboard(status='READY_FOR_PICKUP')}" class="pm-metric pm-metric-success"><span>Awaiting pickup</span><strong th:text="${readyCount}">0</strong><small>Verify code and collect cash</small></a>
+  </div>
+  <div th:if="${waitingCount > 0 or pickupIssueCount > 0}" class="alert alert-warning d-flex flex-wrap gap-3 align-items-center" role="status">
+    <strong><i class="bi bi-exclamation-circle me-1" aria-hidden="true"></i>Needs attention</strong>
+    <a th:if="${waitingCount > 0}" th:href="@{/operator/dashboard(status='PENDING')}" th:text="${waitingCount + ' pending jobs waiting 30+ minutes'}">Waiting jobs</a>
+    <a th:if="${pickupIssueCount > 0}" th:href="@{/operator/dashboard(status='READY_FOR_PICKUP')}" th:text="${pickupIssueCount + ' pickup codes need an administrator'}">Pickup issues</a>
+  </div>
+  <section class="card" aria-labelledby="queueHeading">
+    <div class="card-header"><div class="d-flex flex-wrap justify-content-between align-items-center gap-2"><h2 id="queueHeading" class="h5 mb-0" th:text="${statusFilter != null ? statusFilter.displayName : (queueView == 'all' ? 'All orders' : 'Active jobs')}">Active jobs</h2><span class="badge bg-secondary" th:text="${#lists.size(orders) + ' in view · ' + activeCount + ' active · ' + completedCount + ' completed'}">Jobs</span></div>
+      <form th:action="@{/operator/dashboard}" method="get" class="row g-2 align-items-end mt-2">
+        <div class="col-12 col-md-3"><label for="queueView" class="form-label small">Queue</label><select id="queueView" name="view" class="form-select"><option value="active" th:selected="${queueView == 'active'}">Active jobs</option><option value="all" th:selected="${queueView == 'all'}">All orders, including history</option></select></div>
+        <div class="col-12 col-md-3"><label for="queueStatus" class="form-label small">Status</label><select id="queueStatus" name="status" class="form-select"><option value="">All statuses in queue</option><option th:each="s : ${statuses}" th:value="${s}" th:text="${s.displayName}" th:selected="${statusFilter == s}">Status</option></select></div>
+        <div class="col-12 col-md-4"><label for="queueSearch" class="form-label small">Full order number</label><input id="queueSearch" name="search" th:value="${search}" class="form-control" maxlength="32" placeholder="Paste an order number"></div>
+        <div class="col-12 col-md-2 d-flex gap-2"><button class="btn btn-primary" type="submit">Apply</button><a th:href="@{/operator/dashboard}" class="btn btn-outline-secondary">Reset</a></div>
+      </form>
+    </div>
+    <div th:if="${#lists.isEmpty(orders)}" class="pm-empty"><i class="bi bi-inbox" aria-hidden="true"></i><h3 class="h5">No jobs in this view</h3><p>Try another status or search all orders to find a completed job.</p><a th:href="@{/operator/dashboard(view='all')}" class="btn btn-outline-primary">View all orders</a></div>
+    <div th:unless="${#lists.isEmpty(orders)}" class="table-responsive"><table class="table table-hover mb-0 pm-queue-table">
+      <caption class="visually-hidden">Print jobs, oldest submission first</caption><thead><tr><th>Order / customer</th><th>Document / instructions</th><th>Print settings</th><th>Payable</th><th>Status</th><th>Next action</th></tr></thead>
+      <tbody><tr th:each="order : ${orders}">
+        <td><a class="fw-bold pm-order-number" th:href="@{/operator/orders/{id}(id=${order.id})}" th:text="${order.orderNumber}">Order</a><small class="d-block text-muted" th:text="${#temporals.format(order.createdAt, 'dd MMM, HH:mm')}">Date</small><div class="mt-2 fw-bold" th:text="${order.customer.fullName}">Customer</div><small class="break-anywhere" th:text="${order.customer.email}">Email</small><div th:if="${order.status.name() == 'PENDING' and order.createdAt.isBefore(waitingBefore)}" class="badge bg-warning text-dark mt-2">Waiting 30+ min</div></td>
+        <td><span class="d-block break-anywhere" th:text="${order.document.originalFilename}">Document</span><a th:href="@{/api/documents/{id}/download(id=${order.document.id})}" target="_blank" rel="noopener" class="small">Open PDF <i class="bi bi-box-arrow-up-right" aria-hidden="true"></i></a><p th:if="${!#strings.isEmpty(order.customerNote)}" class="pm-job-note small mt-2 mb-0" th:text="${order.customerNote}">Instructions</p></td>
+        <td><strong th:text="${order.paperSize + ' · ' + order.colorMode.displayName}">A4</strong><small class="d-block" th:text="${order.printSides.displayName}">Sides</small><small class="d-block" th:text="${'Pages ' + order.pageStart + '–' + order.pageEnd + ' × ' + order.copies + ' copies'}">Range</small><small class="text-muted" th:text="${order.billablePages + ' billable pages'}">Total</small></td>
+        <td class="text-nowrap"><strong th:text="${order.totalPrice + ' BDT'}">0 BDT</strong><small class="d-block text-muted" th:text="${order.paymentStatus}">Unpaid</small></td>
+        <td><span class="badge" th:classappend="${order.status.badgeClass}" th:text="${order.status.displayName}">Pending</span><p th:if="${order.status.name() == 'READY_FOR_PICKUP' and (order.pickupAttempts >= maxPickupAttempts or (order.pickupCodeExpiresAt != null and !order.pickupCodeExpiresAt.isAfter(dashboardNow)))}" class="small text-danger mt-2 mb-0">Code renewal needed</p></td>
+        <td><div class="d-flex flex-column gap-2 align-items-start">
+          <form th:if="${order.status.name() == 'PENDING'}" th:action="@{/operator/orders/{id}/accept(id=${order.id})}" method="post"><button class="btn btn-success btn-sm" type="submit">Accept job</button></form>
+          <form th:if="${order.status.name() == 'ACCEPTED'}" th:action="@{/operator/orders/{id}/start-printing(id=${order.id})}" method="post"><button class="btn btn-primary btn-sm" type="submit">Start printing</button></form>
+          <form th:if="${order.status.name() == 'PRINTING'}" th:action="@{/operator/orders/{id}/ready(id=${order.id})}" method="post"><button class="btn btn-success btn-sm" type="submit">Mark ready</button></form>
+          <a th:if="${order.status.name() == 'READY_FOR_PICKUP'}" th:href="@{/operator/orders/{id}(id=${order.id})}" class="btn btn-primary btn-sm">Verify pickup</a>
+          <a th:href="@{/operator/orders/{id}(id=${order.id})}" class="btn btn-outline-secondary btn-sm" th:text="${order.status.name() == 'PENDING' ? 'Details / reject' : 'Details'}">Details</a>
+        </div></td>
+      </tr></tbody>
+    </table></div>
+    <div class="card-footer small text-muted">Oldest submissions appear first. Physical printing is performed by the shop.</div>
+  </section>
+  <p class="pm-updated">Updated <span th:text="${#temporals.format(dashboardNow, 'dd MMM yyyy, HH:mm')}">now</span>. Refresh to see new submissions.</p>
+</div></main><div th:replace="~{fragments/footer :: footer}"></div>
+</body></html>

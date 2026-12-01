@@ -1,0 +1,13 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"><body>
+<section th:fragment="progress(order)" class="card mb-4" aria-label="Order progress">
+  <div class="card-body">
+    <div th:if="${order.status.name() == 'REJECTED' or order.status.name() == 'CANCELLED'}" class="d-flex flex-wrap gap-2 align-items-center"><span class="badge" th:classappend="${order.status.badgeClass}" th:text="${order.status.displayName}">Closed</span><span class="small" th:text="${order.operatorNotes}">This order is closed.</span></div>
+    <ol th:unless="${order.status.name() == 'REJECTED' or order.status.name() == 'CANCELLED'}" class="order-stepper list-unstyled mb-0">
+      <li th:each="step, iter : ${ {'Submitted', 'Accepted', 'Printing', 'Ready', 'Collected'} }" class="step-item" th:classappend="${iter.index < order.status.ordinal() ? 'completed' : (iter.index == order.status.ordinal() ? 'active' : '')}" th:attr="aria-current=${iter.index == order.status.ordinal() ? 'step' : null}">
+        <span class="step-circle" th:text="${iter.index < order.status.ordinal() ? '✓' : iter.count}">1</span><span class="step-label" th:text="${step}">Step</span>
+      </li>
+    </ol>
+  </div>
+</section>
+</body></html>

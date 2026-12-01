@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/head :: head('New print order — PrintMate')}"></head>
+<body><div th:replace="~{fragments/navbar :: navbar}"></div>
+<main class="py-5" id="main-content"><div class="container">
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4"><div><span class="eyebrow mb-2">Your next print job</span><h1 class="display-6 mb-2">From PDF to pickup.</h1><p class="text-muted mb-0">Upload your file, make it yours, and see the price before you order.</p></div><a class="btn btn-outline-secondary btn-sm" th:href="@{/customer/orders}">View my orders <i class="bi bi-arrow-right ms-1"></i></a></div>
+<div th:replace="~{fragments/messages :: alerts}"></div>
+<form id="orderWizardForm" th:action="@{/customer/orders/create}" method="post"><input type="hidden" name="documentId" id="documentId">
+<div class="row g-4"><div class="col-lg-7">
+<section class="card mb-4"><div class="card-header"><h2 class="h6 mb-0">01 <span class="text-muted mx-2">/</span> Your document</h2></div><div class="card-body">
+<label class="dropzone" id="pdfDropzone" for="pdfFileInput"><div class="dropzone-icon"><i class="bi bi-file-earmark-arrow-up"></i></div><strong class="d-block mb-2">Choose a PDF or drop it here</strong><span class="text-muted small d-block mb-3">Up to 25 MB. We count the pages for you.</span><input type="file" id="pdfFileInput" accept=".pdf,application/pdf" aria-describedby="uploadStatus"></label>
+<div th:unless="${#lists.isEmpty(recentDocuments)}" class="mt-3"><label class="form-label" for="existingDocumentSelect">Or reuse a document from your library</label><select class="form-select" id="existingDocumentSelect"><option value="">Choose an uploaded PDF</option><option th:each="document : ${recentDocuments}" th:value="${document.id}" th:text="${document.originalFilename + ' · ' + document.pageCount + ' pages'}"></option></select></div>
+<div id="uploadStatus" class="small mt-3" role="status" aria-live="polite">No document selected.</div><div id="fileInfoBox" class="d-none mt-3 p-3 rounded bg-light"><strong id="selectedFileName" class="d-block break-anywhere"></strong><span id="selectedFileSize" class="text-muted small"></span></div>
+</div></section>
+<section class="card"><div class="card-header"><h2 class="h6 mb-0">02 <span class="text-muted mx-2">/</span> Print preferences</h2></div><div class="card-body"><div class="row g-3">
+<div class="col-sm-6"><label class="form-label" for="wizardPaperSize">Paper size</label><select class="form-select" id="wizardPaperSize" name="paperSize"><option value="A4">A4 · Everyday documents</option><option value="A3">A3 · Larger prints</option></select></div>
+<div class="col-sm-6"><label class="form-label" for="wizardColorMode">Ink color</label><select class="form-select" id="wizardColorMode" name="colorMode"><option value="BLACK_AND_WHITE">Black &amp; white</option><option value="COLOR">Full color</option></select></div>
+<div class="col-sm-6"><label class="form-label" for="wizardPrintSides">Print sides</label><select class="form-select" id="wizardPrintSides" name="printSides"><option value="SINGLE_SIDED">Single-sided</option><option value="DOUBLE_SIDED">Double-sided</option></select></div>
+<div class="col-sm-6"><label class="form-label" for="wizardCopies">Copies</label><input class="form-control" id="wizardCopies" name="copies" type="number" value="1" min="1" max="100" required></div>
+<div class="col-6"><label class="form-label" for="pageStartInput">First page</label><input class="form-control" id="pageStartInput" name="pageStart" type="number" min="1" value="1" required></div>
+<div class="col-6"><label class="form-label" for="pageEndInput">Last page</label><input class="form-control" id="pageEndInput" name="pageEnd" type="number" min="1" value="1" required></div>
+<div class="col-12"><p class="form-text mt-0 mb-2">The full document is selected after upload. Adjust the range to print fewer pages.</p><label class="form-label" for="customerNote">A note for the shop <span class="text-muted fw-normal">(optional)</span></label><textarea class="form-control" id="customerNote" name="customerNote" maxlength="1000" rows="3" placeholder="For example, please staple the top-left corner."></textarea></div>
+</div></div></section></div>
+<div class="col-lg-5"><section class="card quote-panel"><div class="card-header"><h2 class="h6 mb-1">Your print summary</h2><p class="text-muted small mb-0">Calculated from the shop’s current rates.</p></div><div class="card-body">
+<div class="quote-line"><span>Selected pages × copies</span><strong id="quotePages">—</strong></div><div class="quote-line"><span>Rate per printed page</span><strong id="quoteBaseRate">—</strong></div><div class="quote-line"><span>Subtotal</span><strong id="quoteSubtotal">—</strong></div><div class="quote-line text-success"><span>Volume discount</span><strong id="quoteDiscount">—</strong></div>
+<div class="estimate-total my-4"><div class="small text-muted mb-1">TOTAL TO PAY AT PICKUP</div><div class="h2 text-primary mb-1" id="quoteFinalPrice">—</div><span class="small text-muted" id="quoteBadge">Upload a PDF to get started.</span></div>
+<div id="quoteError" class="small text-danger mb-3" role="status" aria-live="polite"></div><button class="btn btn-primary btn-lg w-100" id="submitOrderBtn" type="submit" disabled>Place print order <i class="bi bi-arrow-right ms-2"></i></button><p class="small text-muted text-center mt-3 mb-0"><i class="bi bi-shield-check me-1"></i> Private file storage. Cash at pickup.</p>
+</div></section></div></div></form>
+</div></main><div th:replace="~{fragments/footer :: footer}"></div></body></html>
