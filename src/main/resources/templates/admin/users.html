@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/head :: head('User & Staff Management — PrintMate Admin')}"></head>
+<body>
+  <div th:replace="~{fragments/navbar :: navbar}"></div>
+
+  <main class="py-5">
+    <div class="container py-2">
+      <div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-2">
+        <div>
+          <h2 class="display-6 fw-bold mb-1">👥 User & Staff Management</h2>
+          <p class="text-muted mb-0">Manage customer accounts and provision printing shop operator credentials</p>
+        </div>
+        <a th:href="@{/admin/dashboard}" class="btn btn-outline-secondary btn-sm" style="color: #475569 !important; border-color: #cbd5e1;">
+          ← Back to Admin
+        </a>
+      </div>
+
+      <div th:replace="~{fragments/messages :: alerts}"></div>
+
+      <!-- Add New Operator Box -->
+      <div class="card shadow mb-4">
+        <div class="card-header bg-white">
+          <span class="fw-bold">➕ Provision New Shop Operator Account</span>
+        </div>
+        <div class="card-body">
+          <form th:action="@{/admin/operators/create}" method="post">
+            <div class="row g-3 align-items-end">
+              <div class="col-12 col-md-3">
+                <label for="staffName" class="form-label">Full Name</label>
+                <input id="staffName" type="text" name="fullName" class="form-control" minlength="2" maxlength="100" required placeholder="Staff Name">
+              </div>
+              <div class="col-12 col-md-3">
+                <label for="staffEmail" class="form-label">Email Address</label>
+                <input id="staffEmail" type="email" name="email" class="form-control" maxlength="120" required placeholder="operator2@example.com">
+              </div>
+              <div class="col-12 col-md-3">
+                <label for="staffPhone" class="form-label">Phone (Optional)</label>
+                <input id="staffPhone" type="tel" name="phone" class="form-control" maxlength="30" placeholder="+880...">
+              </div>
+              <div class="col-12 col-md-2">
+                <label for="staffPassword" class="form-label">Password</label>
+                <input id="staffPassword" type="password" name="password" class="form-control" minlength="6" maxlength="72" autocomplete="new-password" required placeholder="At least 6 characters">
+              </div>
+              <div class="col-12 col-md-1">
+                <button type="submit" class="btn btn-primary w-100">Add</button>
+              </div>
+            </div>
+          </form>
+        </div>
+      </div>
+
+      <!-- Users Table -->
+      <div class="card shadow">
+        <div class="card-header bg-white d-flex justify-content-between align-items-center">
+          <span class="fw-bold fs-5">All Registered Accounts</span>
+          <span class="badge bg-secondary" th:text="${#lists.size(users)} + ' Users'">0 Users</span>
+        </div>
+        <div class="card-body p-0">
+          <div class="table-responsive">
+            <table class="table table-hover mb-0">
+              <thead>
+                <tr>
+                  <th>User ID</th>
+                  <th>Full Name</th>
+                  <th>Email Address</th>
+                  <th>Role</th>
+                  <th>Status</th>
+                  <th>Registered</th>
+                  <th>Action</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr th:each="user : ${users}">
+                  <td th:text="${'#' + user.id}">#1</td>
+                  <td class="fw-bold" th:text="${user.fullName}">Name</td>
+                  <td th:text="${user.email}">email@example.com</td>
+                  <td>
+                    <span class="badge" th:classappend="${user.role.name() == 'ADMIN' ? 'bg-danger' : (user.role.name() == 'OPERATOR' ? 'bg-info' : 'bg-primary')}" th:text="${user.role}">CUSTOMER</span>
+                  </td>
+                  <td>
+                    <span th:if="${user.enabled}" class="badge bg-success">Active</span>
+                    <span th:unless="${user.enabled}" class="badge bg-secondary">Disabled</span>
+                  </td>
+                  <td class="text-muted small" th:text="${#temporals.format(user.createdAt, 'dd MMM yyyy')}">Date</td>
+                  <td>
+                    <form th:if="${user.role.name() != 'ADMIN'}" th:action="@{/admin/users/{id}/toggle-status(id=${user.id})}" method="post">
+                      <button type="submit" class="btn btn-sm btn-outline-danger" th:text="${user.enabled ? 'Disable' : 'Enable'}">Toggle</button>
+                    </form>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </main>
+
+  <div th:replace="~{fragments/footer :: footer}"></div>
+</body>
+</html>

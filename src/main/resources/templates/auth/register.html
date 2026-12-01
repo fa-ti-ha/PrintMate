@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/head :: head('Customer Registration — PrintMate')}"></head>
+<body>
+  <div th:replace="~{fragments/navbar :: navbar}"></div>
+
+  <main class="py-5">
+    <div class="container py-4">
+      <div class="row justify-content-center">
+        <div class="col-12 col-md-8 col-lg-6">
+          <div class="card shadow-lg p-4" style="border-radius: 16px;">
+            <div class="text-center mb-4">
+              <div style="font-size: 2.5rem; margin-bottom: 0.5rem;">👤</div>
+              <h3 class="fw-bold mb-1">Create Customer Account</h3>
+              <p class="text-muted small">Upload PDFs, get automatic quotes, and track orders</p>
+            </div>
+
+            <div th:replace="~{fragments/messages :: alerts}"></div>
+            <div th:if="${errorMessage}" class="alert alert-danger" th:text="${errorMessage}"></div>
+
+            <form th:action="@{/register}" method="post" th:object="${userForm}"><div th:if="${#fields.hasErrors('*')}" class="alert alert-danger"><p th:each="err : ${#fields.errors('*')}" th:text="${err}" class="mb-1"></p></div>
+              <div class="mb-3">
+                <label for="fullName" class="form-label">Full Name</label>
+                <input type="text" class="form-control" id="fullName" name="fullName" minlength="2" maxlength="100" th:value="${userForm.fullName}" required placeholder="John Doe">
+              </div>
+
+              <div class="mb-3">
+                <label for="email" class="form-label">Email Address</label>
+                <input type="email" class="form-control" id="email" name="email" maxlength="120" th:value="${userForm.email}" required placeholder="name@example.com">
+              </div>
+
+              <div class="mb-3">
+                <label for="phone" class="form-label">Phone Number (Optional)</label>
+                <input type="tel" class="form-control" id="phone" name="phone" maxlength="30" th:value="${userForm.phone}" placeholder="+8801700000000">
+              </div>
+
+              <div class="mb-4">
+                <label for="password" class="form-label">Password</label>
+                <input type="password" class="form-control" id="password" name="password" minlength="6" maxlength="72" required placeholder="At least 6 characters">
+              </div>
+
+              <button type="submit" class="btn btn-primary w-100 btn-lg mb-3">
+                Register Account →
+              </button>
+            </form>
+
+            <div class="text-center small text-muted">
+              Already have an account?
+              <a th:href="@{/login}" class="fw-bold">Sign In here</a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <div th:replace="~{fragments/footer :: footer}"></div>
+</body>
+</html>
