@@ -1,0 +1,162 @@
+{
+  "date": "2026-11-21",
+  "kind": "manual browser interaction checks",
+  "checks": [
+    {
+      "page": "Home admin",
+      "url": "http://localhost:8095/",
+      "menu": true,
+      "dropdown": true
+    },
+    {
+      "page": "Rates admin",
+      "url": "http://localhost:8095/pricing-plans",
+      "menu": true,
+      "dropdown": true
+    },
+    {
+      "page": "Dashboard admin",
+      "url": "http://localhost:8095/admin/dashboard",
+      "menu": true,
+      "dropdown": true
+    },
+    {
+      "page": "Users admin",
+      "url": "http://localhost:8095/admin/users",
+      "menu": true,
+      "dropdown": true
+    },
+    {
+      "page": "Pricing admin",
+      "url": "http://localhost:8095/admin/pricing",
+      "menu": true,
+      "dropdown": true
+    },
+    {
+      "page": "Reports admin",
+      "url": "http://localhost:8095/admin/reports",
+      "menu": true,
+      "dropdown": true
+    },
+    {
+      "page": "Queue admin",
+      "url": "http://localhost:8095/operator/dashboard",
+      "menu": true,
+      "dropdown": true
+    },
+    {
+      "page": "Order details admin",
+      "url": "http://localhost:8095/operator/orders/5",
+      "menu": true,
+      "dropdown": true
+    },
+    {
+      "page": "Queue operator",
+      "url": "http://localhost:8095/operator/dashboard",
+      "menu": true,
+      "dropdown": false
+    },
+    {
+      "page": "Home operator",
+      "url": "http://localhost:8095/",
+      "menu": true,
+      "dropdown": false
+    },
+    {
+      "page": "Rates operator",
+      "url": "http://localhost:8095/pricing-plans",
+      "menu": true,
+      "dropdown": false
+    },
+    {
+      "page": "Details operator",
+      "url": "http://localhost:8095/operator/orders/5",
+      "menu": true,
+      "dropdown": false
+    },
+    {
+      "page": "Home anonymous",
+      "url": "http://localhost:8095/",
+      "menu": true,
+      "dropdown": false
+    },
+    {
+      "page": "Rates anonymous",
+      "url": "http://localhost:8095/pricing-plans",
+      "menu": true,
+      "dropdown": false
+    },
+    {
+      "page": "Sign in anonymous",
+      "url": "http://localhost:8095/login",
+      "menu": true,
+      "dropdown": false
+    },
+    {
+      "page": "Register anonymous",
+      "url": "http://localhost:8095/register",
+      "menu": true,
+      "dropdown": false
+    },
+    {
+      "page": "Dashboard customer",
+      "url": "http://localhost:8095/customer/dashboard",
+      "menu": true,
+      "dropdown": false
+    },
+    {
+      "page": "Home customer",
+      "url": "http://localhost:8095/",
+      "menu": true,
+      "dropdown": false
+    },
+    {
+      "page": "Rates customer",
+      "url": "http://localhost:8095/pricing-plans",
+      "menu": true,
+      "dropdown": false
+    },
+    {
+      "page": "History customer",
+      "url": "http://localhost:8095/customer/orders",
+      "menu": true,
+      "dropdown": false
+    },
+    {
+      "page": "Documents customer",
+      "url": "http://localhost:8095/customer/documents",
+      "menu": true,
+      "dropdown": false
+    },
+    {
+      "page": "Profile customer",
+      "url": "http://localhost:8095/customer/profile",
+      "menu": true,
+      "dropdown": false
+    },
+    {
+      "page": "Notifications customer",
+      "url": "http://localhost:8095/customer/notifications",
+      "menu": true,
+      "dropdown": false
+    },
+    {
+      "page": "Not-found page customer",
+      "url": "http://localhost:8095/customer/orders/9223372036854775807",
+      "menu": true,
+      "dropdown": false
+    },
+    {
+      "page": "New order customer",
+      "url": "http://localhost:8095/customer/orders/new",
+      "menu": true,
+      "dropdown": false
+    },
+    {
+      "page": "Order details customer",
+      "url": "http://localhost:8095/customer/orders/7",
+      "menu": true,
+      "dropdown": false
+    }
+  ]
+}
