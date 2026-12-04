@@ -1,0 +1,47 @@
+groups:
+  - name: printmate-alerts
+    rules:
+      - alert: PrintMateApplicationDown
+        expr: up{job="printmate-app"} == 0
+        for: 1m
+        labels:
+          severity: critical
+        annotations:
+          summary: "PrintMate Application is DOWN"
+          description: "PrintMate app container has been unreachable on management port 8081 for over 1 minute."
+
+      - alert: HighHttp5xxRate
+        expr: sum by (job) (rate(http_server_requests_seconds_count{job="printmate-app",status=~"5.."}[2m])) / clamp_min(sum by (job) (rate(http_server_requests_seconds_count{job="printmate-app"}[2m])), 0.000001) > 0.05
+        for: 2m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Elevated HTTP 5xx Server Errors"
+          description: "More than 5% of HTTP requests returned 5xx status codes over the last 2 minutes."
+
+      - alert: HighJvmHeapUsage
+        expr: sum by (job) (jvm_memory_used_bytes{job="printmate-app",area="heap"}) / sum by (job) (jvm_memory_max_bytes{job="printmate-app",area="heap"} > 0) > 0.85
+        for: 3m
+        labels:
+          severity: warning
+        annotations:
+          summary: "High JVM Heap Utilization"
+          description: "JVM Heap usage is above 85% for more than 3 minutes."
+
+      - alert: HikariConnectionPoolExhaustion
+        expr: hikaricp_connections_pending > 0
+        for: 1m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Database Connection Pool Pending Requests"
+          description: "HikariCP has pending connection requests waiting for an available database connection."
+
+      - alert: HighResponseLatency
+        expr: http_server_requests_seconds_max > 2.0
+        for: 2m
+        labels:
+          severity: warning
+        annotations:
+          summary: "High HTTP Response Latency"
+          description: "Max HTTP response latency has exceeded 2.0 seconds for over 2 minutes."
