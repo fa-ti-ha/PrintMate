@@ -17,12 +17,6 @@ Open [PrintMate](http://localhost:8085), [Swagger](http://localhost:8085/swagger
 
 The **local profile only** creates these demonstration accounts:
 
-| Role | Email | Password |
-|---|---|---|
-| Admin | admin@example.com | Admin@123 |
-| Operator | operator@example.com | Operator@123 |
-| Customer | Register at /register | Choose your own |
-
 Use synthetic documents during demonstrations. Local data is stored under `data/` and uploads under `uploads/documents/`.
 
 ## Run with PostgreSQL and Docker
