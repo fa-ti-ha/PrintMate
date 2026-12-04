@@ -1,0 +1,25 @@
+services:
+  postgres:
+    container_name: printmate-review-postgres
+  app:
+    container_name: printmate-review-app
+    environment:
+      PROMETHEUS_PUBLIC_URL: ${PROMETHEUS_PUBLIC_URL:-http://localhost:9095}
+      GRAFANA_PUBLIC_URL: ${GRAFANA_PUBLIC_URL:-http://localhost:3005}
+    ports: !override
+      - "127.0.0.1:8095:8080"
+  prometheus:
+    container_name: printmate-review-prometheus
+    ports: !override
+      - "127.0.0.1:9095:9090"
+  grafana:
+    container_name: printmate-review-grafana
+    ports: !override
+      - "127.0.0.1:3005:3000"
+volumes:
+  postgres_data:
+    name: printmate_review_postgres_data
+  document_uploads:
+    name: printmate_review_document_uploads
+  grafana_data:
+    name: printmate_review_grafana_data
